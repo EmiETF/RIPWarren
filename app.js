@@ -97,6 +97,7 @@
     const s = { year: y, name: n };
     try { history.replaceState(null, '', '#' + hashFor(s)); } catch (e) { /* sandboxed */ }
     go(s, false);
+    if (M && M.supported && musicPref() !== 'off') M.start();
   });
   window.addEventListener('hashchange', () => { const s = parseState(); if (s) { fill(s); go(s, false); } });
   function fill(s) { $('year').value = s.year; $('name').value = s.name; }
@@ -176,6 +177,18 @@
       ctx.fillText('$1,000 in BRK ' + start + '→' + LAST_DATA + ' ≈ ' + money(1000 * multipleFrom(start, P.brk)), 56, H - 52);
     } else ctx.fillText('The year Buffett handed the CEO role to Greg Abel', 56, H - 52);
     return c;
+  }
+
+  // ---------- music (music.js) ----------
+  const M = window.MemorialMusic;
+  function musicPref(v) { try { if (v) localStorage.setItem('music', v); return localStorage.getItem('music'); } catch (e) { return null; } }
+  if (!M || !M.supported) $('music').hidden = true;
+  else {
+    $('music').addEventListener('click', () => { M.toggle(); musicPref(M.playing ? 'on' : 'off'); });
+    window.addEventListener('memorial-music', (e) => {
+      const on = e.detail.playing; $('music').setAttribute('aria-pressed', String(on));
+      $('music').innerHTML = on ? '&#9834; Music on' : '&#9834; Play music';
+    });
   }
 
   // ---------- 3D (scene.js) ----------

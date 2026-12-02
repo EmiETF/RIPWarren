@@ -82,7 +82,8 @@ button, .btn {
 .hud-val { font: 500 clamp(14px, 2vw, 18px)/1.2 var(--mono); color: var(--gold); font-variant-numeric: tabular-nums; }
 .ticker { position: absolute; left: 50%; bottom: 46px; transform: translate(-50%, 8px); max-width: min(92%, 560px); text-align: center; font: 400 clamp(16px, 2.4vw, 22px)/1.35 var(--display); color: var(--paper); background: #0e1420b3; border: 1px solid #d9a44166; padding: 10px 16px; border-radius: 6px; opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; backdrop-filter: blur(4px); }
 .ticker.on { opacity: 1; transform: translate(-50%, 0); }
-.ctrls { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.ctrls { position: absolute; right: 10px; top: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 70%; }
+.ctrls #music[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
 .ctrls button { padding: 8px 12px; font-size: 12px; background: #0e1420b3; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 400 13px var(--mono); }
 
@@ -145,7 +146,7 @@ footer p { margin: 0; max-width: 90ch; }
       <div class="loading" id="loading">Loading the record…</div>
       <div class="hud"><div class="hud-year" id="hudYear">1987</div><div class="hud-val" id="hudVal">$1,000</div></div>
       <div class="ticker" id="ticker" aria-live="off"></div>
-      <div class="ctrls"><button class="ghost" id="skip" type="button">Skip to today</button><button class="ghost" id="replay" type="button">Replay</button></div>
+      <div class="ctrls"><button class="ghost" id="music" type="button" aria-pressed="false" title="Play an original, quiet piece in Warren's memory">&#9834; Play music</button><button class="ghost" id="skip" type="button">Skip to today</button><button class="ghost" id="replay" type="button">Replay</button></div>
       <div class="legend">
         <span><i style="background:var(--gold)"></i>Gold crystal: Berkshire's year</span>
         <span><i style="background:var(--loss)"></i>Red shards: down year</span>
@@ -181,6 +182,7 @@ footer p { margin: 0; max-width: 90ch; }
 
   <footer>
     <p>Made in memory of Warren E. Buffett (1930–2026), and in gratitude for the letters. An unofficial fan memorial. Not affiliated with or endorsed by Berkshire Hathaway Inc. Annual percentage changes come from the per-share performance table in Berkshire's annual reports (1965–2025). Events are a curated summary; read the original letters for Buffett's own words.</p>
+    <p>The music is an original piece played live in your browser. The plucked string is a nod to Warren's ukulele.</p>
     <p>Letters before 1977 are not in Berkshire's online archive. Before 1965 the snowball starts on the day Buffett took control of Berkshire. Past results do not predict future returns.</p>
   </footer>
 </div>
@@ -206,6 +208,7 @@ footer p { margin: 0; max-width: 90ch; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="data.js"></script>
 <script src="scene.js"></script>
+<script src="music.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

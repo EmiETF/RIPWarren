@@ -369,7 +369,7 @@
     if (st.phase === 'finish') {
       st.finishT += dt;
       if (!coins.userData.on && st.s.year <= LAST + 1) {
-        burstCoins(ball.position, r);
+        burstCoins(ball.position, r); window.dispatchEvent(new Event('snowball-finish'));
         const fl = textSprite([(st.s.name ? st.s.name + '’s' : 'Your') + ' snowball', st.s.year > LAST ? 'The next letter is yours to read' : '$1,000 → ' + money(1000 * m)], { color: '#ffe3a1', big: 78, small: 70, scale: 9 + r });
         fl.position.copy(ball.position).add(tmp.set(0, r * 2 + 4.5, 0)); dynamic.add(fl);
         setTicker(st.s.year > LAST ? 'Welcome to the Abel era. Drag to look around.' : (st.s.name || 'Your') + (st.s.name ? '’s' : '') + ' $1,000 from ' + Math.max(st.s.year, FIRST) + ' became ' + money(1000 * m) + '. Drag to look around.', true);
