@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Berkshire Year</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Enter your birth year and see what happened in markets that year, and what Warren Buffett and Berkshire Hathaway did about it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an annual-letter masthead over a night-ink stage; the 3D record and the letter card sit side by side, stacking on phones. */
+:root {
+  --ink: #0e1420;        /* page ground: night ink */
+  --ink-2: #151d2c;      /* raised surface */
+  --rule: #2a3446;       /* hairlines */
+  --paper: #ece6d8;      /* letter-paper text */
+  --muted: #9097a6;
+  --gold: #d9a441;       /* Berkshire gain / accent */
+  --gold-soft: #d9a44126;
+  --loss: #d96a5b;
+  --index: #8fa7c9;      /* S&P 500 ghost */
+  --display: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1240px; margin: 0 auto; }
+a { color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Masthead */
+.mast { padding-block: 28px 8px; display: grid; gap: 6px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.mast h1 { font: 400 clamp(30px, 5vw, 52px)/1.05 var(--display); margin: 0; text-wrap: balance; }
+.mast h1 em { color: var(--gold); }
+.mast p { margin: 4px 0 18px; max-width: 62ch; color: var(--muted); }
+.memorial { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding-block: 10px 6px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-block: 4px 10px; }
+.mem-name { font: italic 400 clamp(17px, 2.2vw, 21px)/1.2 var(--display); color: var(--paper); }
+.mem-dates { font: 500 12px/1.2 var(--mono); letter-spacing: .08em; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+form.ask { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding-block: 18px 22px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.field input {
+  background: var(--ink-2); color: var(--paper); border: 1px solid var(--rule); border-radius: 4px;
+  font: 400 18px/1.2 var(--display); padding: 10px 12px; width: 100%;
+}
+.field.name { flex: 2 1 220px; }
+.field.year { flex: 0 1 140px; }
+.field input:focus { border-color: var(--gold); outline: none; }
+button, .btn {
+  font: 600 14px/1 var(--body); border-radius: 4px; padding: 13px 18px; cursor: pointer;
+  border: 1px solid var(--gold); background: var(--gold); color: #1a1408; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+.btn.ghost, button.ghost { background: transparent; color: var(--paper); border-color: var(--rule); }
+.btn.ghost:hover, button.ghost:hover { border-color: var(--gold); }
+.err { color: var(--loss); font-size: 13px; flex-basis: 100%; margin: 0; }
+
+/* Result */
+.result { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; padding-block: 20px 28px; }
+@media (max-width: 860px) { .result { grid-template-columns: minmax(0, 1fr); } }
+
+.stage { position: relative; min-height: 460px; height: min(74vh, 660px); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #1b2538, var(--ink) 70%); }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.legend { position: absolute; left: 12px; bottom: 10px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 11px/1.3 var(--mono); color: var(--muted); pointer-events: none; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+.hud { position: absolute; left: 14px; top: 12px; display: grid; gap: 2px; pointer-events: none; text-shadow: 0 2px 12px #000a; }
+.hud-year { font: 400 clamp(34px, 6vw, 56px)/1 var(--display); color: var(--paper); font-variant-numeric: tabular-nums; }
+.hud-val { font: 500 clamp(14px, 2vw, 18px)/1.2 var(--mono); color: var(--gold); font-variant-numeric: tabular-nums; }
+.ticker { position: absolute; left: 50%; bottom: 46px; transform: translate(-50%, 8px); max-width: min(92%, 560px); text-align: center; font: 400 clamp(16px, 2.4vw, 22px)/1.35 var(--display); color: var(--paper); background: #0e1420b3; border: 1px solid #d9a44166; padding: 10px 16px; border-radius: 6px; opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; backdrop-filter: blur(4px); }
+.ticker.on { opacity: 1; transform: translate(-50%, 0); }
+.ctrls { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.ctrls button { padding: 8px 12px; font-size: 12px; background: #0e1420b3; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 400 13px var(--mono); }
+
+.letter { background: var(--paper); color: #1d1a14; border-radius: 6px; padding: 26px 24px 22px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.letter .salute { font: 400 13px/1.3 var(--mono); letter-spacing: .06em; color: #6d6350; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.chip { font: 500 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; background: #1d1a14; color: var(--paper); padding: 5px 7px; border-radius: 3px; }
+.letter h2 { font: 400 clamp(24px, 3vw, 32px)/1.15 var(--display); margin: 0; text-wrap: balance; }
+.letter h3 { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #7a6c4c; margin: 4px 0 -6px; }
+.letter p { margin: 0; font: 400 16px/1.55 var(--display); }
+.letter .did { font-style: italic; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #d3c9b3; border: 1px solid #d3c9b3; border-radius: 4px; overflow: hidden; }
+.stat { background: #f4efe3; padding: 10px 12px; display: grid; gap: 2px; }
+.stat .k { font: 500 10px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #7a6c4c; }
+.stat .v { font: 500 20px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.stat.wide { grid-column: 1 / -1; }
+.up { color: #8a6210; } .down { color: #a63e30; }
+.letter .readlink { font: 600 14px/1.3 var(--body); color: #1d1a14; text-underline-offset: 3px; }
+.sig { font: italic 400 15px/1.3 var(--display); color: #6d6350; border-top: 1px solid #d3c9b3; padding-top: 12px; }
+
+.share { display: grid; gap: 10px; border-top: 1px solid var(--rule); padding-block: 18px 6px; }
+.share .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.share h3 { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.toast { font: 400 12px var(--mono); color: var(--gold); min-height: 1.2em; }
+
+/* Share card modal */
+.modal { position: fixed; inset: 0; background: #05080dd9; display: grid; place-items: center; z-index: 20; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.modal .box { background: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; max-width: 760px; width: 100%; display: grid; gap: 12px; }
+.modal img { width: 100%; border-radius: 4px; border: 1px solid var(--rule); }
+.modal p { margin: 0; font-size: 13px; color: var(--muted); }
+
+footer { border-top: 1px solid var(--rule); padding-block: 18px 34px; color: var(--muted); font-size: 12.5px; display: grid; gap: 6px; }
+footer p { margin: 0; max-width: 90ch; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <span class="eyebrow">In memory of Warren E. Buffett · Berkshire Hathaway, 1965–2025</span>
+    <div class="memorial"><span class="mem-name">Warren Edward Buffett</span><span class="mem-dates">August 30, 1930 – December 1, 2026</span></div>
+    <h1>To the shareholder born in <em id="hYear">1987</em></h1>
+    <p>"Life is like a snowball. The important thing is finding wet snow and a really long hill." For sixty years he wrote to his shareholders every spring, in plain English, as if to a sister who was smart but not in the business. Enter the year you were born to read what happened that year and what he did. Then watch $1,000 roll down his record.</p>
+  </header>
+
+  <form class="ask" id="ask" novalidate>
+    <div class="field name">
+      <label for="name">Your name</label>
+      <input id="name" name="name" autocomplete="given-name" maxlength="40" placeholder="e.g. Ada Lovelace">
+    </div>
+    <div class="field year">
+      <label for="year">Year of birth</label>
+      <input id="year" name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1987" value="1987">
+    </div>
+    <button type="submit">Open my letter</button>
+    <p class="err" id="err" hidden></p>
+  </form>
+
+  <section class="result" aria-live="polite">
+    <div class="stage" id="stage">
+      <div class="loading" id="loading">Loading the record…</div>
+      <div class="hud"><div class="hud-year" id="hudYear">1987</div><div class="hud-val" id="hudVal">$1,000</div></div>
+      <div class="ticker" id="ticker" aria-live="off"></div>
+      <div class="ctrls"><button class="ghost" id="skip" type="button">Skip to today</button><button class="ghost" id="replay" type="button">Replay</button></div>
+      <div class="legend">
+        <span><i style="background:var(--gold)"></i>Gold crystal: Berkshire's year</span>
+        <span><i style="background:var(--loss)"></i>Red shards: down year</span>
+        <span><i style="background:var(--index)"></i>Ice pillar: S&amp;P 500</span>
+      </div>
+    </div>
+
+    <article class="letter" id="letter">
+      <div class="salute"><span id="salute">To the shareholders of Berkshire Hathaway Inc.:</span><span class="chip" id="chip">Example</span></div>
+      <h2 id="title">1987</h2>
+      <h3>The year's defining event</h3>
+      <p id="event"></p>
+      <h3>What Buffett &amp; Berkshire did</h3>
+      <p class="did" id="did"></p>
+      <div class="stats" id="stats"></div>
+      <a class="readlink" id="readlink" href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener">Read the letter on berkshirehathaway.com →</a>
+      <div class="sig" id="sig">Warren E. Buffett, Chairman · 1930–2026</div>
+    </article>
+  </section>
+
+  <section class="share" aria-label="Share">
+    <h3>Share your year</h3>
+    <div class="row">
+      <button type="button" id="mkCard">Make share image</button>
+      <button type="button" class="ghost" id="nativeShare" hidden>Share…</button>
+      <button type="button" class="ghost" id="copyLink">Copy link</button>
+      <a class="btn ghost" id="shareX" target="_blank" rel="noopener" href="#">Post on X</a>
+      <a class="btn ghost" id="shareLi" target="_blank" rel="noopener" href="#">LinkedIn</a>
+      <a class="btn ghost" id="shareFb" target="_blank" rel="noopener" href="#">Facebook</a>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </section>
+
+  <footer>
+    <p>Made in memory of Warren E. Buffett (1930–2026), and in gratitude for the letters. An unofficial fan memorial. Not affiliated with or endorsed by Berkshire Hathaway Inc. Annual percentage changes come from the per-share performance table in Berkshire's annual reports (1965–2025). Events are a curated summary; read the original letters for Buffett's own words.</p>
+    <p>Letters before 1977 are not in Berkshire's online archive. Before 1965 the snowball starts on the day Buffett took control of Berkshire. Past results do not predict future returns.</p>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="box">
+    <img id="cardImg" alt="Share image for your Berkshire year">
+    <p>On a phone, press and hold the image to save it. On a computer, right-click it or use Download.</p>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" id="dlCard" download="my-berkshire-year.png" href="#">Download PNG</a>
+      <button type="button" class="ghost" id="closeModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="data.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
